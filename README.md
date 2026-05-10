@@ -1,48 +1,57 @@
-# SoftComputing Projects
+# SoftComputing Unified Suite
 
-A professional collection of Soft Computing applications leveraging Fuzzy Logic, Machine Learning, and Interactive Dashboards.
+A production-grade, modular application suite for various Soft Computing controllers using Fuzzy Logic and Machine Learning.
 
-## Projects Overview
+## Architecture
 
-| Project | Description | Technology |
-| :--- | :--- | :--- |
-| **Diabetes Predictions** | Risk assessment based on BMI and Glucose levels. | Python, Skfuzzy, Flask |
-| **Smart Fan** | Intelligent speed control based on ambient temperature. | Python, Skfuzzy, Flask |
-| **Smart Street Light** | Intensity control based on ambient light and traffic. | Python, Skfuzzy, Flask |
-| **Vehicle Speed Control** | Speed regulation based on distance and traffic conditions. | Python, Skfuzzy, Flask |
-| **Online Exam Adjuster** | Dynamic difficulty adjustment based on student performance. | Python, Skfuzzy, Flask |
-| **Movie Recommendations** | Content-based filtering for movie suggestions. | Python, Flask |
+The project uses a **Modular Blueprint Architecture** built with Flask. This allows each controller to operate independently while sharing a unified dashboard and configuration.
 
-## Getting Started
+### System Components
+- **Unified Dashboard**: Central entry point for all modules.
+- **Fuzzy Logic Engines**: Each module contains a dedicated fuzzy inference system (FIS) class.
+- **Verification Suite**: Built-in health checks for all controller logic.
+- **Premium UI**: Modern glassmorphism design for all interfaces.
 
-### Prerequisites
-- Python 3.8+
-- pip
+## Project Directory Structure
 
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd SoftComputing--projects
-   ```
-2. Install dependencies:
+```text
+root/
+├── app.py                # Main Entry Point & Blueprint Registration
+├── requirements.txt      # System-wide dependencies
+├── modules/              # Sub-project Blueprints
+│   ├── diabetes/         # Diabetes Risk Predictor
+│   ├── smart_fan/        # Smart Fan Controller
+│   ├── smart_street/     # Smart Street Light Controller
+│   ├── vehicle_speed/    # Cruise Control System
+│   ├── online_exam/      # Difficulty Adjuster
+│   └── movies/           # Movie Recommender
+├── core/                 # Shared logic & Verification suite
+├── docs/                 # Detailed technical documentation
+├── static/               # Global assets (CSS, JS, Images)
+└── templates/            # Global templates (Dashboard)
+```
+
+## Setup & Installation
+
+1. **Install Dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-### Running an Application
-Navigate to any project directory and run the Flask app:
-```bash
-cd SC--DiabetesPredictions
-python app.py
-```
+2. **Run the Dashboard**:
+   ```bash
+   python app.py
+   ```
+   Access the dashboard at `http://127.0.0.1:5000`.
 
-## Architecture
-Each project follows a modular structure:
-- `app.py`: Main Flask application (Routing & Interface).
-- `static/`: CSS, Images, and JS assets.
-- `templates/`: HTML templates.
-- `*.md`: Technical documentation and fuzzy logic definitions.
+## Detailed Documentation
+Technical details for each project are available in the `docs/` directory:
+- [Diabetes Logic](docs/diabetes.md)
+- [Smart Fan Logic](docs/smart_fan.md)
+- [Street Light Logic](docs/smart_street.md)
+- [Cruise Control Logic](docs/vehicle_speed.md)
+- [Exam Adjustment Logic](docs/online_exam.md)
+- [Movie Recommendation Logic](docs/movies.md)
 
-## Author
-[User Name]
+## Verification
+Use the **"Verify System"** button on the dashboard to run a real-time health check on all registered modules.

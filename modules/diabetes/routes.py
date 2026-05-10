@@ -2,14 +2,13 @@ import os
 import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
-from flask import Flask, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify
 import logging
 
 # Configure Logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-app = Flask(__name__)
+diabetes_bp = Blueprint('diabetes', __name__, template_folder='templates', static_folder='static')
 
 class DiabetesFuzzyEngine:
     def __init__(self):
@@ -17,12 +16,10 @@ class DiabetesFuzzyEngine:
         self.simulation = ctrl.ControlSystemSimulation(self.system)
 
     def _build_system(self):
-        # Universe definitions
         bmi = ctrl.Antecedent(np.arange(15, 46, 1), 'bmi')
         glucose = ctrl.Antecedent(np.arange(70, 201, 1), 'glucose')
         risk = ctrl.Consequent(np.arange(0, 101, 1), 'risk')
 
-        # Membership Functions
         bmi['low'] = fuzz.trapmf(bmi.universe, [15, 15, 17, 19])
         bmi['normal'] = fuzz.trimf(bmi.universe, [18, 22, 25])
         bmi['high'] = fuzz.trimf(bmi.universe, [24, 28, 32])
@@ -37,7 +34,6 @@ class DiabetesFuzzyEngine:
         risk['high'] = fuzz.trimf(risk.universe, [50, 70, 85])
         risk['very_high'] = fuzz.trimf(risk.universe, [75, 100, 100])
 
-        # Rule Base
         rules = [
             ctrl.Rule(bmi['normal'] & glucose['normal'], risk['low']),
             ctrl.Rule(bmi['low'] & glucose['normal'], risk['low']),
@@ -52,52 +48,24 @@ class DiabetesFuzzyEngine:
         return ctrl.ControlSystem(rules)
 
     def predict(self, bmi_val, glucose_val):
-        try:
-            self.simulation.input['bmi'] = bmi_val
-            self.simulation.input['glucose'] = glucose_val
-            self.simulation.compute()
-            return round(self.simulation.output.get('risk', 0), 2)
-        except Exception as e:
-            logger.error(f"Fuzzy Computation Error: {e}")
-            raise
+        self.simulation.input['bmi'] = bmi_val
+        self.simulation.input['glucose'] = glucose_val
+        self.simulation.compute()
+        return round(self.simulation.output.get('risk', 0), 2)
 
-# Initialize Fuzzy Engine
 fuzzy_engine = DiabetesFuzzyEngine()
 
-@app.route('/')
+@diabetes_bp.route('/')
 def index():
     return render_template('index.html')
 
-@app.route('/predict', methods=['POST'])
+@diabetes_bp.route('/predict', methods=['POST'])
 def predict():
     try:
         data = request.get_json()
-        if not data:
-            return jsonify({'success': False, 'error': 'No data provided'}), 400
-
         bmi_val = float(data.get('bmi', 25))
         glucose_val = float(data.get('glucose', 100))
-
         risk_score = fuzzy_engine.predict(bmi_val, glucose_val)
-        
-        logger.info(f"Prediction: BMI={bmi_val}, Glucose={glucose_val} -> Risk={risk_score}")
-
-        return jsonify({
-            'success': True,
-            'risk': risk_score,
-            'bmi': bmi_val,
-            'glucose': glucose_val
-        })
-    except ValueError as ve:
-        return jsonify({'success': False, 'error': f"Invalid input: {ve}"}), 400
+        return jsonify({'success': True, 'risk': risk_score, 'bmi': bmi_val, 'glucose': glucose_val})
     except Exception as e:
-        logger.error(f"Prediction Route Error: {e}")
-        return jsonify({'success': False, 'error': 'An internal error occurred'}), 500
-
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    debug = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
-    
-    logger.info(f"Starting Diabetes Risk Predictor on port {port}")
-    app.run(host='0.0.0.0', port=port, debug=debug)
-
+        return jsonify({'success': False, 'error': str(e)}), 400

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoftComputing | Unified Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <header>
+        <div class="container">
+            <div class="logo">
+                <span class="pulse"></span>
+                <h1>SoftComputing<span>Suite</span></h1>
+            </div>
+            <nav>
+                <button id="verify-btn" class="btn-outline">Verify System</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Welcome, Developer</h2>
+            <p>Select a module to launch the intelligent controller interface.</p>
+        </section>
+
+        <div class="grid">
+            {% for project in projects %}
+            <div class="card" id="card-{{ project.id }}">
+                <div class="card-icon">{{ project.icon }}</div>
+                <h3>{{ project.name }}</h3>
+                <p>{{ project.desc }}</p>
+                <a href="{{ project.route }}" class="btn-primary">Launch Module</a>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <h3>System Status</h3>
+            <ul id="status-list"></ul>
+            <button onclick="closeModal()" class="btn-primary">Close</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SoftComputing Suite | Production Grade Architecture</p>
+    </footer>
+
+    <script>
+        document.getElementById('verify-btn').onclick = async () => {
+            const res = await fetch('/api/verify');
+            const data = await res.json();
+            const list = document.getElementById('status-list');
+            list.innerHTML = '';
+            for (const [key, status] of Object.entries(data.details)) {
+                list.innerHTML += `<li><strong>${key}:</strong> <span class="status-tag">${status}</span></li>`;
+            }
+            document.getElementById('status-modal').style.display = 'flex';
+        };
+
+        function closeModal() {
+            document.getElementById('status-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -7,14 +7,11 @@ from skfuzzy import control as ctrl
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from flask import Flask, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify
 import logging
 
-# Configure Logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
-
-app = Flask(__name__)
+smart_fan_bp = Blueprint('smart_fan', __name__, template_folder='templates', static_folder='static')
 
 class SmartFanFuzzyEngine:
     def __init__(self):
@@ -27,7 +24,6 @@ class SmartFanFuzzyEngine:
         comfort = ctrl.Antecedent(np.arange(1, 11, 0.5), 'comfort')
         fan_speed = ctrl.Consequent(np.arange(0, 101, 1), 'fan_speed')
 
-        # Membership Functions
         temperature['cold'] = fuzz.gaussmf(temperature.universe, 10, 5)
         temperature['moderate'] = fuzz.gaussmf(temperature.universe, 25, 5)
         temperature['hot'] = fuzz.gaussmf(temperature.universe, 35, 4)
@@ -56,14 +52,10 @@ class SmartFanFuzzyEngine:
         return ctrl.ControlSystem(rules)
 
     def compute(self, temp_val, comfort_val):
-        try:
-            self.simulation.input['temperature'] = temp_val
-            self.simulation.input['comfort'] = comfort_val
-            self.simulation.compute()
-            return round(self.simulation.output.get('fan_speed', 0), 2)
-        except Exception as e:
-            logger.error(f"Fuzzy Computation Error: {e}")
-            return 0
+        self.simulation.input['temperature'] = temp_val
+        self.simulation.input['comfort'] = comfort_val
+        self.simulation.compute()
+        return round(self.simulation.output.get('fan_speed', 0), 2)
 
     def get_plots(self):
         plots = {}
@@ -77,7 +69,6 @@ class SmartFanFuzzyEngine:
                 ax.plot(var.universe, var[label].mf, label=label)
             ax.set_title(title)
             ax.legend()
-            
             img = io.BytesIO()
             fig.savefig(img, format='png', bbox_inches='tight', transparent=True)
             img.seek(0)
@@ -85,45 +76,26 @@ class SmartFanFuzzyEngine:
             plt.close(fig)
         return plots
 
-# Initialize Engine
 fuzzy_engine = SmartFanFuzzyEngine()
 
-@app.route('/')
+@smart_fan_bp.route('/')
 def index():
     return render_template('index.html')
 
-@app.route('/predict', methods=['POST'])
+@smart_fan_bp.route('/predict', methods=['POST'])
 def predict():
     try:
         data = request.get_json()
         temp_val = float(data.get('temperature', 25))
         comfort_val = float(data.get('comfort', 5))
-
         result = fuzzy_engine.compute(temp_val, comfort_val)
-        
         category = "Medium"
         if result < 35: category = "Slow"
         elif result > 65: category = "Fast"
-
-        logger.info(f"Smart Fan Control: Temp={temp_val}, Comfort={comfort_val} -> Speed={result}% ({category})")
-
-        return jsonify({
-            'success': True,
-            'fan_speed': result,
-            'category': category
-        })
+        return jsonify({'success': True, 'fan_speed': result, 'category': category})
     except Exception as e:
-        logger.error(f"Prediction Route Error: {e}")
         return jsonify({'success': False, 'message': str(e)}), 400
 
-@app.route('/plots')
+@smart_fan_bp.route('/plots')
 def get_plots():
     return jsonify(fuzzy_engine.get_plots())
-
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5004))
-    debug = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
-    
-    logger.info(f"Starting Smart Fan Controller on port {port}")
-    app.run(host='0.0.0.0', port=port, debug=debug)
-
