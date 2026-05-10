@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Street Light | SoftComputing Controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-bolt-lightning"></i>
+                <span>SmartStrret AI</span>
+            </div>
+            <h1>Street Light Intensity <span class="accent">Controller</span></h1>
+            <p>Adaptive illumination using SoftComputing Fuzzy Inference System</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Control Section -->
+            <section class="controls glass">
+                <div class="control-group">
+                    <div class="label-row">
+                        <label for="ambient-slider"><i class="fas fa-sun"></i> Ambient Light (Lux)</label>
+                        <span id="ambient-val" class="badge">500</span>
+                    </div>
+                    <input type="range" id="ambient-slider" min="0" max="1000" value="500" class="slider">
+                    <div class="slider-labels">
+                        <span>Dark</span>
+                        <span>Dim</span>
+                        <span>Bright</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="label-row">
+                        <label for="traffic-slider"><i class="fas fa-car"></i> Traffic Density</label>
+                        <span id="traffic-val" class="badge">5</span>
+                    </div>
+                    <input type="range" id="traffic-slider" min="0" max="10" value="5" class="slider">
+                    <div class="slider-labels">
+                        <span>Low</span>
+                        <span>Medium</span>
+                        <span>High</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results glass">
+                <div class="intensity-display">
+                    <svg viewBox="0 0 100 100" class="gauge">
+                        <path class="gauge-bg" d="M20,80 A40,40 0 1,1 80,80" fill="none" />
+                        <path id="gauge-fill" class="gauge-fill" d="M20,80 A40,40 0 1,1 80,80" fill="none" />
+                    </svg>
+                    <div class="percentage-box">
+                        <span id="intensity-pct">46.11</span><small>%</small>
+                        <p id="status-label">Optimized</p>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-leaf"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Power Mode</span>
+                            <span id="power-mode" class="stat-value">Eco</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shield-halved"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Safety Index</span>
+                            <span id="safety-index" class="stat-value">High</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="logic-info glass">
+            <h3><i class="fas fa-microchip"></i> Fuzzy Inference Logic</h3>
+            <p>Our FIS dynamically balances safety and energy efficiency. By analyzing real-time ambient lux and traffic flow, the system reduces light intensity during bright periods and ramps up illumination during high-traffic night conditions.</p>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

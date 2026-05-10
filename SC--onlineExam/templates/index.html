@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Diff AI | Adaptive Difficulty Adjuster</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="blob"></div>
+    
+    <div class="container">
+        <!-- Input Section -->
+        <div class="glass-card">
+            <h1>Exam Diff AI</h1>
+            <p class="subtitle">Intelligent Adaptive Difficulty Engine powered by Fuzzy Logic.</p>
+            
+            <div class="form-group">
+                <div class="input-container">
+                    <div class="input-header">
+                        <label for="score-slider">Student Score</label>
+                        <span class="value-badge" id="score-val">50%</span>
+                    </div>
+                    <input type="range" id="score-slider" min="0" max="100" value="50">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="input-container">
+                    <div class="input-header">
+                        <label for="time-slider">Completion Time (min)</label>
+                        <span class="value-badge" id="time-val">30m</span>
+                    </div>
+                    <input type="range" id="time-slider" min="0" max="60" value="30">
+                </div>
+            </div>
+
+            <button id="calculate-btn">Calculate Next Difficulty</button>
+        </div>
+
+        <!-- Result Section -->
+        <div class="glass-card result-card">
+            <div class="gauge-container">
+                <svg class="gauge-svg" width="250" height="250" viewBox="0 0 250 250">
+                    <defs>
+                        <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6366f1" />
+                            <stop offset="100%" stop-color="#ec4899" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="gauge-bg" cx="125" cy="125" r="100"></circle>
+                    <circle class="gauge-progress" id="gauge-circle" cx="125" cy="125" r="100"></circle>
+                </svg>
+                <div class="gauge-text">
+                    <div class="difficulty-value" id="res-diff">5.0</div>
+                    <div class="difficulty-label" id="res-label">Medium</div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">System State</div>
+                    <div class="stat-value" style="color: #10b981;">Optimal</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Logic Engine</div>
+                    <div class="stat-value">Fuzzy Inference</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scoreSlider = document.getElementById('score-slider');
+        const timeSlider = document.getElementById('time-slider');
+        const scoreVal = document.getElementById('score-val');
+        const timeVal = document.getElementById('time-val');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const gaugeCircle = document.getElementById('gauge-circle');
+        const resDiff = document.getElementById('res-diff');
+        const resLabel = document.getElementById('res-label');
+
+        // Update display values
+        scoreSlider.oninput = () => scoreVal.textContent = scoreSlider.value + '%';
+        timeSlider.oninput = () => timeVal.textContent = timeSlider.value + 'm';
+
+        async function updateDifficulty() {
+            calculateBtn.textContent = 'Calculating...';
+            calculateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        score: scoreSlider.value,
+                        time: timeSlider.value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update Gauge
+                    const difficulty = data.difficulty;
+                    const offset = 628 - (628 * (difficulty / 10));
+                    gaugeCircle.style.strokeDashoffset = offset;
+                    
+                    // Update Text with animation
+                    animateValue(resDiff, parseFloat(resDiff.textContent), difficulty, 1000);
+                    resLabel.textContent = data.label;
+                    
+                    // Visual color shifts based on difficulty
+                    if (difficulty < 3.5) {
+                        gaugeCircle.style.stroke = '#10b981';
+                    } else if (difficulty > 6.5) {
+                        gaugeCircle.style.stroke = '#ef4444';
+                    } else {
+                        gaugeCircle.style.stroke = 'url(#gauge-gradient)';
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            } finally {
+                calculateBtn.textContent = 'Calculate Next Difficulty';
+                calculateBtn.disabled = false;
+            }
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = (progress * (end - start) + start).toFixed(1);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        calculateBtn.onclick = updateDifficulty;
+
+        // Initial calculation
+        window.onload = updateDifficulty;
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask
+numpy
+scikit-fuzzy
+pandas
+matplotlib
+networkx
+scipy
